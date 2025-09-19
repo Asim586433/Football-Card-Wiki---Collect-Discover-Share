@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Card Wiki - Collect, Discover, Share</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #006747; /* Football green */
+            --secondary: #d4af37; /* Gold */
+            --accent: #a50021; /* Red for accents */
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Open Sans', sans-serif;
+            color: var(--dark);
+            line-height: 1.6;
+            background-color: #f5f5f5;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+        
+        a {
+            text-decoration: none;
+            color: var(--primary);
+            transition: color 0.3s;
+        }
+        
+        a:hover {
+            color: var(--secondary);
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        /* Header Styles */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo img {
+            height: 50px;
+            margin-right: 10px;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            margin: 0;
+        }
+        
+        .logo span {
+            color: var(--secondary);
+        }
+        
+        /* Navigation */
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav li {
+            margin-left: 1.5rem;
+            position: relative;
+        }
+        
+        nav a {
+            font-weight: 600;
+            padding: 0.5rem 0;
+            position: relative;
+        }
+        
+        nav a:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 0;
+            background-color: var(--secondary);
+            transition: width 0.3s;
+        }
+        
+        nav a:hover:after {
+            width: 100%;
+        }
+        
+        .dropdown {
+            position: relative;
+        }
+        
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: white;
+            min-width: 200px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            z-index: 1;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .dropdown-content a {
+            display: block;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .dropdown-content a:hover {
+            background-color: var(--light-gray);
+        }
+        
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1575361204480-aadea25e6e68?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            text-align: center;
+            padding: 5rem 1rem;
+            margin-bottom: 3rem;
+        }
+        
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: white;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background-color: var(--secondary);
+            color: white;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #c69c2b;
+            transform: translateY(-2px);
+            color: white;
+        }
+        
+        /* Section Styles */
+        section {
+            padding: 3rem 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .section-title h2 {
+            font-size: 2rem;
+            position: relative;
+            display: inline-block;
+            padding-bottom: 0.5rem;
+        }
+        
+        .section-title h2:after {
+            content: '';
+            position: absolute;
+            width: 50px;
+            height: 3px;
+            background-color: var(--secondary);
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        /* Card Grid */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-img {
+            height: 200px;
+            overflow: hidden;
+        }
+        
+        .card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        
+        .card:hover .card-img img {
+            transform: scale(1.05);
+        }
+        
+        .card-content {
+            padding: 1.5rem;
+        }
+        
+        .card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .card p {
+            color: var(--gray);
+            margin-bottom: 1rem;
+        }
+        
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        /* Set Page Styles */
+        .set-header {
+            display: flex;
+            margin-bottom: 2rem;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .set-image {
+            flex: 0 0 300px;
+        }
+        
+        .set-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .set-info {
+            padding: 2rem;
+            flex: 1;
+        }
+        
+        .set-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .set-year {
+            background-color: var(--primary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        /* Table Styles */
+        .table-container {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        th {
+            background-color: var(--light);
+            font-weight: 600;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        tr:hover {
+            background-color: var(--light);
+        }
+        
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Open Sans', sans-serif;
+        }
+        
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 3rem 0 1rem;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .footer-column h3 {
+            color: white;
+            margin-bottom: 1.5rem;
+            font-size: 1.25rem;
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 0.75rem;
+        }
+        
+        .footer-column a {
+            color: #ddd;
+        }
+        
+        .footer-column a:hover {
+            color: var(--secondary);
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transition: background-color 0.3s;
+        }
+        
+        .social-links a:hover {
+            background-color: var(--secondary);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .set-header {
+                flex-direction: column;
+            }
+            
+            .set-image {
+                flex: 0 0 250px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .logo {
+                margin-bottom: 1rem;
+            }
+            
+            nav ul {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            nav li {
+                margin: 0.5rem 0;
+            }
+            
+            .dropdown-content {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+            
+            .hero h2 {
+                font-size: 2rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+            }
+            
+            .card-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .mobile-menu-btn {
+                display: block;
+                position: absolute;
+                top: 1rem;
+                right: 1rem;
+            }
+            
+            nav {
+                display: none;
+                width: 100%;
+            }
+            
+            nav.active {
+                display: block;
+            }
+            
+            .hero {
+                padding: 3rem 1rem;
+            }
+            
+            .section-title h2 {
+                font-size: 1.75rem;
+            }
+            
+            .set-image {
+                flex: 0 0 200px;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI1MCIgdmlld0JveD0iMCAwIDUwIDUwIj48Y2lyY2xlIGN4PSIyNSIgY3k9IjI1IiByPSIyMyIgZmlsbD0iIzAwNjc0NyIvPjxwYXRoIGQ9Ik0xNSAzMGw1LTUgNS01IDUgNSA1IDUtMTAgMTAtMTAtMTB6IiBmaWxsPSIjZDRhZjM3Ii8+PHBhdGggZD0iTTM1IDIwbC01IDUtNSA1LTUtNS01LTUgMTAtMTAgMTAgMTB6IiBmaWxsPSIjZDRhZjM3Ii8+PC9zdmc+" alt="Football Card Wiki Logo">
+                    <h1>Football <span>Card Wiki</span></h1>
+                </div>
+                <div class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li class="dropdown">
+                            <a href="#">Sets by Year <i class="fas fa-chevron-down"></i></a>
+                            <div class="dropdown-content">
+                                <a href="#">2023</a>
+                                <a href="#">2022</a>
+                                <a href="#">2021</a>
+                                <a href="#">2020</a>
+                                <a href="#">View All</a>
+                            </div>
+                        </li>
+                        <li class="dropdown">
+                            <a href="#">Brands <i class="fas fa-chevron-down"></i></a>
+                            <div class="dropdown-content">
+                                <a href="#">Panini</a>
+                                <a href="#">Topps</a>
+                                <a href="#">Fleer</a>
+                                <a href="#">Donruss</a>
+                                <a href="#">View All</a>
+                            </div>
+                        </li>
+                        <li class="dropdown">
+                            <a href="#">Parallels/Variants <i class="fas fa-chevron-down"></i></a>
+                            <div class="dropdown-content">
+                                <a href="#">Refractors</a>
+                                <a href="#">Numbered</a>
+                                <a href="#">Autographs</a>
+                                <a href="#">Memorabilia</a>
+                                <a href="#">View All</a>
+                            </div>
+                        </li>
+                        <li><a href="#">Submit Cards</a></li>
+                        <li><a href="#">Community</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h2>Discover Football Cards Like Never Before</h2>
+            <p>Your ultimate resource for football card checklists, parallels, set details, and references. Join our community of collectors today.</p>
+            <a href="#" class="btn">Explore Card Sets</a>
+        </div>
+    </section>
+
+    <!-- Featured Sections -->
+    <section>
+        <div class="container">
+            <div class="section-title">
+                <h2>Featured Categories</h2>
+                <p>Explore our comprehensive database of football cards</p>
+            </div>
+            
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-img">
+                        <img src="https://images.unsplash.com/photo-1531415074968-036ba1b575da?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Sets by Year">
+                    </div>
+                    <div class="card-content">
+                        <h3>Sets by Year</h3>
+                        <p>Browse football card sets organized by release year, from vintage classics to the latest releases.</p>
+                        <div class="card-meta">
+                            <span><i class="far fa-folder-open"></i> 120+ Sets</span>
+                            <a href="#">Explore</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-img">
+                        <img src="https://images.unsplash.com/photo-1611944212127-8e823b928c73?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Brands">
+                    </div>
+                    <div class="card-content">
+                        <h3>Brands</h3>
+                        <p>Discover cards from all major manufacturers including Panini, Topps, Donruss, and more.</p>
+                        <div class="card-meta">
+                            <span><i class="far fa-building"></i> 15+ Brands</span>
+                            <a href="#">Explore</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-img">
+                        <img src="https://images.unsplash.com/photo-1595126731003-755959b6baf8?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Parallels/Variants">
+                    </div>
+                    <div class="card-content">
+                        <h3>Parallels & Variants</h3>
+                        <p>Learn about different parallels, inserts, and variations that make card collecting exciting.</p>
+                        <div class="card-meta">
+                            <span><i class="far fa-star"></i> 200+ Variants</span>
+                            <a href="#">Explore</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sample Set Page -->
+    <section>
+        <div class="container">
+            <div class="section-title">
+                <h2>Featured Set: 2024 Panini Prizm Football</h2>
+                <p>Explore one of the most popular modern football card sets</p>
+            </div>
+            
+            <div class="set-header">
+                <div class="set-image">
+                    <img src="https://images.unsplash.com/photo-1575361204480-aadea25e6e68?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="2024 Panini Prizm Football">
+                </div>
+                <div class="set-info">
+                    <div class="set-title">
+                        <h3>2024 Panini Prizm Football</h3>
+                        <span class="set-year">2024</span>
+                    </div>
+                    <p><strong>Brand:</strong> Panini America</p>
+                    <p><strong>Cards in Set:</strong> 300</p>
+                    <p><strong>Release Date:</strong> June 15, 2024</p>
+                    <p>The Prizm Football set continues to be one of the most sought-after releases each year, featuring a sleek design and numerous parallel variations.</p>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <h3>Key Parallels & Odds</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Parallel</th>
+                            <th>Description</th>
+                            <th>Odds</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Silver Prizm</td>
+                            <td>Base parallel with silver refraction</td>
+                            <td>1:4 packs</td>
+                        </tr>
+                        <tr>
+                            <td>Red Prizm</td>
+                            <td>Retail exclusive red parallel</td>
+                            <td>1:10 packs</td>
+                        </tr>
+                        <tr>
+                            <td>Blue Prizm</td>
+                            <td>Retail exclusive blue parallel</td>
+                            <td>1:12 packs</td>
+                        </tr>
+                        <tr>
+                            <td>Green Prizm</td>
+                            <td>Retail exclusive green parallel</td>
+                            <td>1:24 packs</td>
+                        </tr>
+                        <tr>
+                            <td>Purple Prizm</td>
+                            <td>Hobby exclusive purple parallel</td>
+                            <td>1:8 packs</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="table-container">
+                <h3>Checklist (Top 10 Cards)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Card #</th>
+                            <th>Player</th>
+                            <th>Team</th>
+                            <th>Position</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>Joe Burrow</td>
+                            <td>Cincinnati Bengals</td>
+                            <td>QB</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Justin Herbert</td>
+                            <td>Los Angeles Chargers</td>
+                            <td>QB</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>Patrick Mahomes</td>
+                            <td>Kansas City Chiefs</td>
+                            <td>QB</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>Josh Allen</td>
+                            <td>Buffalo Bills</td>
+                            <td>QB</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>Ja'Marr Chase</td>
+                            <td>Cincinnati Bengals</td>
+                            <td>WR</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Submission Form -->
+    <section>
+        <div class="container">
+            <div class="section-title">
+                <h2>Contribute to Our Wiki</h2>
+                <p>Help us expand our database by submitting new card information</p>
+            </div>
+            
+            <div class="form-container" style="background-color: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);">
+                <form id="card-submission-form">
+                    <div class="form-group">
+                        <label for="card-set">Card Set *</label>
+                        <input type="text" id="card-set" name="card-set" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="year">Year *</label>
+                        <input type="number" id="year" name="year" min="1900" max="2030" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="brand">Brand *</label>
+                        <select id="brand" name="brand" required>
+                            <option value="">Select a brand</option>
+                            <option value="panini">Panini</option>
+                            <option value="topps">Topps</option>
+                            <option value="donruss">Donruss</option>
+                            <option value="fleer">Fleer</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="card-number">Card Number</label>
+                        <input type="text" id="card-number" name="card-number">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="player">Player Name *</label>
+                        <input type="text" id="player" name="player" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="team">Team</label>
+                        <input type="text" id="team" name="team">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="parallel">Parallel/Variant</label>
+                        <input type="text" id="parallel" name="parallel">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn">Submit Card</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>Football Card Wiki</h3>
+                    <p>Your comprehensive resource for football card checklists, parallels, and set information. Join our community of collectors today.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#">Sets by Year</a></li>
+                        <li><a href="#">Brands</a></li>
+                        <li><a href="#">Parallels/Variants</a></li>
+                        <li><a href="#">Submit Cards</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Resources</h3>
+                    <ul>
+                        <li><a href="#">Card Grading</a></li>
+                        <li><a href="#">Collection Tools</a></li>
+                        <li><a href="#">Market Values</a></li>
+                        <li><a href="#">News & Articles</a></li>
+                        <li><a href="#">Collecting Glossary</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Contact Us</h3>
+                    <ul>
+                        <li><i class="fas fa-envelope"></i> info@footballcardwiki.com</li>
+                        <li><i class="fas fa-phone"></i> (123) 456-7890</li>
+                        <li><i class="fas fa-map-marker-alt"></i> 123 Collection Ave, Cardstown</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2023 Football Card Wiki. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        document.querySelector('.mobile-menu-btn').addEventListener('click', function() {
+            document.querySelector('nav').classList.toggle('active');
+        });
+        
+        // Form submission
+        document.getElementById('card-submission-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for your submission! It will be reviewed by our team.');
+            this.reset();
+        });
+        
+        // Simple search functionality
+        const searchFunction = () => {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.placeholder = 'Search card sets, players, brands...';
+            input.style.padding = '0.5rem';
+            input.style.borderRadius = '4px';
+            input.style.border = '1px solid #ddd';
+            input.style.width = '100%';
+            input.style.maxWidth = '300px';
+            input.style.margin = '0 auto';
+            
+            alert('Search functionality would be implemented here. This is a demo.');
+        };
+        
+        // Add search button to header
+        const headerContent = document.querySelector('.header-content');
+        const searchBtn = document.createElement('div');
+        searchBtn.innerHTML = '<i class="fas fa-search"></i>';
+        searchBtn.style.cursor = 'pointer';
+        searchBtn.style.marginLeft = '1rem';
+        searchBtn.addEventListener('click', searchFunction);
+        headerContent.appendChild(searchBtn);
+    </script>
+</body>
+</html>
