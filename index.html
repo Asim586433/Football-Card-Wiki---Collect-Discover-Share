@@ -523,6 +523,176 @@
                 grid-template-columns: 1fr;
             }
         }
+
+        /* Search functionality */
+        .search-container {
+            position: relative;
+            margin: 1rem 0;
+        }
+
+        .search-input {
+            padding: 0.75rem 1rem;
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .search-results {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .search-result-item {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+
+        .search-result-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close-modal {
+            float: right;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Accordion styles */
+        .accordion {
+            margin-bottom: 1rem;
+        }
+
+        .accordion-header {
+            padding: 1rem;
+            background-color: var(--light);
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .accordion-content {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            border-left: 1px solid #ddd;
+            border-right: 1px solid #ddd;
+        }
+
+        .accordion-content.active {
+            padding: 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+            border-bottom: 1px solid #ddd;
+        }
+
+        /* Image slider */
+        .slider {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            height: 300px;
+        }
+
+        .slides {
+            display: flex;
+            transition: transform 0.5s ease;
+        }
+
+        .slide {
+            min-width: 100%;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+
+        .slider-nav {
+            position: absolute;
+            bottom: 1rem;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .slider-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+        }
+
+        .slider-dot.active {
+            background-color: white;
+        }
+
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .slider-btn.prev {
+            left: 1rem;
+        }
+
+        .slider-btn.next {
+            right: 1rem;
+        }
     </style>
 </head>
 <body>
@@ -539,7 +709,7 @@
                 </div>
                 <nav>
                     <ul>
-                        <li><a href="index.html">Home</a></li>
+                        <li><a href="#" class="active">Home</a></li>
                         <li class="dropdown">
                             <a href="#">Sets by Year <i class="fas fa-chevron-down"></i></a>
                             <div class="dropdown-content">
@@ -570,8 +740,8 @@
                                 <a href="#">View All</a>
                             </div>
                         </li>
-                        <li><a href="#">Submit Cards</a></li>
-                        <li><a href="#">Community</a></li>
+                        <li><a href="#" id="submit-cards-link">Submit Cards</a></li>
+                        <li><a href="#" id="community-link">Community</a></li>
                     </ul>
                 </nav>
             </div>
@@ -583,7 +753,17 @@
         <div class="container">
             <h2>Discover Football Cards Like Never Before</h2>
             <p>Your ultimate resource for football card checklists, parallels, set details, and references. Join our community of collectors today.</p>
-            <a href="#" class="btn">Explore Card Sets</a>
+            <a href="#" class="btn" id="explore-btn">Explore Card Sets</a>
+        </div>
+    </section>
+
+    <!-- Search Section -->
+    <section>
+        <div class="container">
+            <div class="search-container">
+                <input type="text" class="search-input" id="search-input" placeholder="Search card sets, players, brands...">
+                <div class="search-results" id="search-results"></div>
+            </div>
         </div>
     </section>
 
@@ -665,90 +845,130 @@
                 </div>
             </div>
             
-            <div class="table-container">
-                <h3>Key Parallels & Odds</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Parallel</th>
-                            <th>Description</th>
-                            <th>Odds</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Silver Prizm</td>
-                            <td>Base parallel with silver refraction</td>
-                            <td>1:4 packs</td>
-                        </tr>
-                        <tr>
-                            <td>Red Prizm</td>
-                            <td>Retail exclusive red parallel</td>
-                            <td>1:10 packs</td>
-                        </tr>
-                        <tr>
-                            <td>Blue Prizm</td>
-                            <td>Retail exclusive blue parallel</td>
-                            <td>1:12 packs</td>
-                        </tr>
-                        <tr>
-                            <td>Green Prizm</td>
-                            <td>Retail exclusive green parallel</td>
-                            <td>1:24 packs</td>
-                        </tr>
-                        <tr>
-                            <td>Purple Prizm</td>
-                            <td>Hobby exclusive purple parallel</td>
-                            <td>1:8 packs</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <!-- Accordion for Set Details -->
+            <div class="accordion">
+                <div class="accordion-header" id="parallels-header">
+                    <span>Parallels & Odds</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content" id="parallels-content">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Parallel</th>
+                                    <th>Description</th>
+                                    <th>Odds</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Silver Prizm</td>
+                                    <td>Base parallel with silver refraction</td>
+                                    <td>1:4 packs</td>
+                                </tr>
+                                <tr>
+                                    <td>Red Prizm</td>
+                                    <td>Retail exclusive red parallel</td>
+                                    <td>1:10 packs</td>
+                                </tr>
+                                <tr>
+                                    <td>Blue Prizm</td>
+                                    <td>Retail exclusive blue parallel</td>
+                                    <td>1:12 packs</td>
+                                </tr>
+                                <tr>
+                                    <td>Green Prizm</td>
+                                    <td>Retail exclusive green parallel</td>
+                                    <td>1:24 packs</td>
+                                </tr>
+                                <tr>
+                                    <td>Purple Prizm</td>
+                                    <td>Hobby exclusive purple parallel</td>
+                                    <td>1:8 packs</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
             
-            <div class="table-container">
-                <h3>Checklist (Top 10 Cards)</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Card #</th>
-                            <th>Player</th>
-                            <th>Team</th>
-                            <th>Position</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td>Joe Burrow</td>
-                            <td>Cincinnati Bengals</td>
-                            <td>QB</td>
-                        </tr>
-                        <tr>
-                            <td>2</td>
-                            <td>Justin Herbert</td>
-                            <td>Los Angeles Chargers</td>
-                            <td>QB</td>
-                        </tr>
-                        <tr>
-                            <td>3</td>
-                            <td>Patrick Mahomes</td>
-                            <td>Kansas City Chiefs</td>
-                            <td>QB</td>
-                        </tr>
-                        <tr>
-                            <td>4</td>
-                            <td>Josh Allen</td>
-                            <td>Buffalo Bills</td>
-                            <td>QB</td>
-                        </tr>
-                        <tr>
-                            <td>5</td>
-                            <td>Ja'Marr Chase</td>
-                            <td>Cincinnati Bengals</td>
-                            <td>WR</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div class="accordion">
+                <div class="accordion-header" id="checklist-header">
+                    <span>Checklist (Top 10 Cards)</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content" id="checklist-content">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Card #</th>
+                                    <th>Player</th>
+                                    <th>Team</th>
+                                    <th>Position</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>Joe Burrow</td>
+                                    <td>Cincinnati Bengals</td>
+                                    <td>QB</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>Justin Herbert</td>
+                                    <td>Los Angeles Chargers</td>
+                                    <td>QB</td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>Patrick Mahomes</td>
+                                    <td>Kansas City Chiefs</td>
+                                    <td>QB</td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td>Josh Allen</td>
+                                    <td>Buffalo Bills</td>
+                                    <td>QB</td>
+                                </tr>
+                                <tr>
+                                    <td>5</td>
+                                    <td>Ja'Marr Chase</td>
+                                    <td>Cincinnati Bengals</td>
+                                    <td>WR</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Image Slider for Card Examples -->
+            <div class="section-title">
+                <h3>Card Examples</h3>
+            </div>
+            <div class="slider">
+                <div class="slides">
+                    <div class="slide">
+                        <img src="https://images.unsplash.com/photo-1627384113743-6bd5a479fffd?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Football Card 1">
+                    </div>
+                    <div class="slide">
+                        <img src="https://images.unsplash.com/photo-1547-8557-5316-71a35e535b1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Football Card 2">
+                    </div>
+                    <div class="slide">
+                        <img src="https://images.unsplash.com/photo-1587017539504-67cfbddac569?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Football Card 3">
+                    </div>
+                </div>
+                <button class="slider-btn prev"><i class="fas fa-chevron-left"></i></button>
+                <button class="slider-btn next"><i class="fas fa-chevron-right"></i></button>
+                <div class="slider-nav">
+                    <div class="slider-dot active"></div>
+                    <div class="slider-dot"></div>
+                    <div class="slider-dot"></div>
+                </div>
             </div>
         </div>
     </section>
@@ -838,7 +1058,7 @@
                         <li><a href="#">Sets by Year</a></li>
                         <li><a href="#">Brands</a></li>
                         <li><a href="#">Parallels/Variants</a></li>
-                        <li><a href="#">Submit Cards</a></li>
+                        <li><a href="#" id="footer-submit-link">Submit Cards</a></li>
                     </ul>
                 </div>
                 
@@ -869,6 +1089,29 @@
         </div>
     </footer>
 
+    <!-- Community Modal -->
+    <div class="modal" id="community-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Community Features Coming Soon!</h2>
+            <p>We're working on building a vibrant community for football card collectors. Features will include:</p>
+            <ul>
+                <li>User profiles and collections</li>
+                <li>Discussion forums</li>
+                <li>Trading platform</li>
+                <li>Card value estimates</li>
+                <li>Collection tracking tools</li>
+            </ul>
+            <p>Sign up for our newsletter to be notified when these features launch!</p>
+            <form>
+                <div class="form-group">
+                    <input type="email" placeholder="Your email address" required>
+                </div>
+                <button type="submit" class="btn">Notify Me</button>
+            </form>
+        </div>
+    </div>
+
     <script>
         // Mobile menu toggle
         document.querySelector('.mobile-menu-btn').addEventListener('click', function() {
@@ -882,29 +1125,166 @@
             this.reset();
         });
         
-        // Simple search functionality
-        const searchFunction = () => {
-            const input = document.createElement('input');
-            input.type = 'text';
-            input.placeholder = 'Search card sets, players, brands...';
-            input.style.padding = '0.5rem';
-            input.style.borderRadius = '4px';
-            input.style.border = '1px solid #ddd';
-            input.style.width = '100%';
-            input.style.maxWidth = '300px';
-            input.style.margin = '0 auto';
+        // Search functionality
+        const searchData = [
+            { title: "2024 Panini Prizm Football", type: "set", year: 2024 },
+            { title: "2023 Topps Chrome Football", type: "set", year: 2023 },
+            { title: "Joe Burrow", type: "player", team: "Cincinnati Bengals" },
+            { title: "Patrick Mahomes", type: "player", team: "Kansas City Chiefs" },
+            { title: "Justin Herbert", type: "player", team: "Los Angeles Chargers" },
+            { title: "Panini", type: "brand" },
+            { title: "Topps", type: "brand" },
+            { title: "Donruss", type: "brand" },
+            { title: "Silver Prizm", type: "parallel" },
+            { title: "Red Prizm", type: "parallel" }
+        ];
+
+        const searchInput = document.getElementById('search-input');
+        const searchResults = document.getElementById('search-results');
+
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            searchResults.innerHTML = '';
             
-            alert('Search functionality would be implemented here. This is a demo.');
-        };
-        
-        // Add search button to header
-        const headerContent = document.querySelector('.header-content');
-        const searchBtn = document.createElement('div');
-        searchBtn.innerHTML = '<i class="fas fa-search"></i>';
-        searchBtn.style.cursor = 'pointer';
-        searchBtn.style.marginLeft = '1rem';
-        searchBtn.addEventListener('click', searchFunction);
-        headerContent.appendChild(searchBtn);
+            if (query.length < 2) {
+                searchResults.style.display = 'none';
+                return;
+            }
+            
+            const results = searchData.filter(item => 
+                item.title.toLowerCase().includes(query)
+            );
+            
+            if (results.length > 0) {
+                searchResults.style.display = 'block';
+                results.forEach(result => {
+                    const item = document.createElement('div');
+                    item.className = 'search-result-item';
+                    item.textContent = result.title;
+                    item.addEventListener('click', function() {
+                        searchInput.value = result.title;
+                        searchResults.style.display = 'none';
+                        alert(`You selected: ${result.title}\nThis would take you to the detailed page.`);
+                    });
+                    searchResults.appendChild(item);
+                });
+            } else {
+                searchResults.style.display = 'none';
+            }
+        });
+
+        // Close search results when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                searchResults.style.display = 'none';
+            }
+        });
+
+        // Modal functionality
+        const communityModal = document.getElementById('community-modal');
+        const communityLink = document.getElementById('community-link');
+        const footerSubmitLink = document.getElementById('footer-submit-link');
+        const closeModal = document.querySelector('.close-modal');
+
+        communityLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            communityModal.style.display = 'flex';
+        });
+
+        footerSubmitLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            document.querySelector('.form-container').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        closeModal.addEventListener('click', function() {
+            communityModal.style.display = 'none';
+        });
+
+        window.addEventListener('click', function(e) {
+            if (e.target === communityModal) {
+                communityModal.style.display = 'none';
+            }
+        });
+
+        // Explore button functionality
+        document.getElementById('explore-btn').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.querySelector('.card-grid').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Submit cards link functionality
+        document.getElementById('submit-cards-link').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.querySelector('.form-container').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Accordion functionality
+        const accordionHeaders = document.querySelectorAll('.accordion-header');
+
+        accordionHeaders.forEach(header => {
+            header.addEventListener('click', function() {
+                const content = this.nextElementSibling;
+                const isActive = content.classList.contains('active');
+                
+                // Close all accordions
+                document.querySelectorAll('.accordion-content').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                document.querySelectorAll('.accordion-header i').forEach(icon => {
+                    icon.className = 'fas fa-chevron-down';
+                });
+                
+                // Open this accordion if it wasn't active
+                if (!isActive) {
+                    content.classList.add('active');
+                    this.querySelector('i').className = 'fas fa-chevron-up';
+                }
+            });
+        });
+
+        // Image slider functionality
+        const slides = document.querySelector('.slides');
+        const slideItems = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.slider-dot');
+        const prevBtn = document.querySelector('.slider-btn.prev');
+        const nextBtn = document.querySelector('.slider-btn.next');
+        let currentSlide = 0;
+
+        function updateSlider() {
+            slides.style.transform = `translateX(-${currentSlide * 100}%)`;
+            
+            // Update dots
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+        }
+
+        nextBtn.addEventListener('click', function() {
+            currentSlide = (currentSlide + 1) % slideItems.length;
+            updateSlider();
+        });
+
+        prevBtn.addEventListener('click', function() {
+            currentSlide = (currentSlide - 1 + slideItems.length) % slideItems.length;
+            updateSlider();
+        });
+
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', function() {
+                currentSlide = index;
+                updateSlider();
+            });
+        });
+
+        // Auto-advance slider
+        setInterval(() => {
+            currentSlide = (currentSlide + 1) % slideItems.length;
+            updateSlider();
+        }, 5000);
+
+        // Initialize the first accordion as open
+        document.querySelector('.accordion-header').click();
     </script>
 </body>
 </html>
